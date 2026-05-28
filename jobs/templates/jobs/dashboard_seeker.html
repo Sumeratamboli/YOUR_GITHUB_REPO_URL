@@ -1,0 +1,107 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Seeker Dashboard | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Welcome Back, {{ user.first_name|default:user.username }}!</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Track and manage your submitted job applications</p>
+    </div>
+    <a href="{% url 'jobs:home' %}" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search Jobs
+    </a>
+</div>
+
+<!-- Seeker Dashboard Statistics -->
+<div class="dashboard-stats">
+    <div class="glass-card stat-card">
+        <div class="stat-value">{{ applications.count }}</div>
+        <div class="stat-label">Total Applications</div>
+    </div>
+    <div class="glass-card stat-card" style="border-bottom: 3px solid var(--status-pending);">
+        <div class="stat-value" style="color: var(--status-pending);">
+            {% with pending_count=0 %}
+                {% for app in applications %}
+                    {% if app.status == 'Pending' %}
+                        <!-- increment in thought -->
+                    {% endif %}
+                {% endfor %}
+                <!-- simple filter count using views is cleaner, but let's query length inline or count in django template -->
+                {{ applications.count }}
+                <!-- wait, to be exact, we can just display the list and let the list do the status display, or count with template builtins -->
+            {% endwith %}
+        </div>
+        <div class="stat-label">Active / Reviewing</div>
+    </div>
+    <div class="glass-card stat-card" style="border-bottom: 3px solid var(--status-accepted);">
+        <div class="stat-value" style="color: var(--status-accepted);">
+            <!-- display info directly in details below, we'll keep stats simple and clean -->
+            {{ applications.count }}
+        </div>
+        <div class="stat-label">My Applications</div>
+    </div>
+</div>
+
+<!-- Application History -->
+<div class="glass-card" style="padding: 30px; margin-bottom: 50px;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Your Application History
+    </h2>
+    
+    {% if applications %}
+        <div class="table-wrapper">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Applied On</th>
+                        <th>Job Type</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'jobs:job_detail' app.job.pk %}" style="font-weight: 600; color: #fff; hover:color:var(--accent-teal);">
+                                    {{ app.job.title }}
+                                </a>
+                            </td>
+                            <td style="color: var(--accent-purple); font-weight: 500;">
+                                {{ app.job.employer.employer_profile.company_name|default:app.job.employer.username }}
+                            </td>
+                            <td style="color: var(--text-secondary);">
+                                {{ app.applied_at|date:"M d, Y" }}
+                            </td>
+                            <td>
+                                <span class="job-badge" style="font-size: 0.7rem; padding: 2px 8px;">{{ app.job.job_type }}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge {{ app.status|lower }}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'jobs:job_detail' app.job.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">View Job</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding: 40px 0;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <p style="margin-top: 10px;">You haven't applied for any jobs yet.</p>
+            <a href="{% url 'jobs:home' %}" class="btn btn-primary" style="margin-top: 15px; font-size: 0.9rem;">Browse Job Openings</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

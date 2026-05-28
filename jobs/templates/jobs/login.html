@@ -1,0 +1,44 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Sign In | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="glass-card">
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Enter your details to log in to your account</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" style="margin-bottom: 20px; position: static; max-width: 100%;">
+                    {% for error in form.non_field_errors %}
+                        <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="form-help" style="color: var(--status-rejected);">{{ field.errors.0 }}</p>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <p class="form-help">{{ field.help_text|safe }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 12px;">Sign In</button>
+        </form>
+        
+        <div class="form-footer-text">
+            Don't have an account? <br>
+            Register as a <a href="{% url 'jobs:register_seeker' %}">Job Seeker</a> or <a href="{% url 'jobs:register_employer' %}">Employer</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Job Seeker Registration | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="glass-card">
+        <h2 class="form-title">Join as a Seeker</h2>
+        <p class="form-subtitle">Create your account to search and apply for jobs</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="form-help" style="color: var(--status-rejected);">{{ field.errors.0 }}</p>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <p class="form-help">{{ field.help_text|safe }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 12px;">Create Account</button>
+        </form>
+        
+        <div class="form-footer-text">
+            Already have an account? <a href="{% url 'jobs:login' %}">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Amdox Job Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="{% url 'jobs:home' %}" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                Amdox<span>Portal</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'jobs:home' %}" class="nav-link">Find Jobs</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'jobs:dashboard' %}" class="nav-link">Dashboard</a></li>
+                        <li><a href="{% url 'jobs:profile' %}" class="nav-link">Profile</a></li>
+                        {% if user.is_employer %}
+                            <li><a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post a Job</a></li>
+                        {% endif %}
+                        <li><a href="{% url 'jobs:logout' %}" class="btn btn-secondary">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'jobs:login' %}" class="nav-link">Sign In</a></li>
+                        <li><a href="{% url 'jobs:register_seeker' %}" class="btn btn-secondary">Seeker Signup</a></li>
+                        <li><a href="{% url 'jobs:register_employer' %}" class="btn btn-primary">Employer Signup</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Message Notifications -->
+    {% if messages %}
+        <div class="messages-container" id="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {% if message.tags == 'success' %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    {% else %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                    {% endif %}
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="container" style="flex: 1; padding: 20px 0;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Amdox Job Portal. Powered by Django. Designed with Premium Aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Auto-hide Messages Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('messages-container');
+            if (container) {
+                setTimeout(() => {
+                    container.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+                    container.style.opacity = '0';
+                    container.style.transform = 'translateY(-20px)';
+                    setTimeout(() => container.remove(), 500);
+                }, 4000);
+            }
+        });
+    </script>
+</body>
+</html>

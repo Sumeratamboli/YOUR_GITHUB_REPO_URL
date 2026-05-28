@@ -1,0 +1,160 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}{{ job.title }} | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div style="margin: 40px 0;">
+    <!-- Job Heading Card -->
+    <div class="glass-card" style="margin-bottom: 30px; padding: 40px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+            <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+                <div>
+                    {% if job.employer.employer_profile.company_logo %}
+                        <img src="{{ job.employer.employer_profile.company_logo.url }}" alt="Company logo" style="width: 80px; height: 80px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color);">
+                    {% else %}
+                        <div style="width: 80px; height: 80px; border-radius: 12px; background: linear-gradient(135deg, rgba(var(--accent-teal-rgb), 0.15), rgba(var(--accent-purple-rgb), 0.15)); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-family: var(--font-heading); color: var(--accent-teal); font-weight: 700;">
+                            {{ job.employer.employer_profile.company_name|slice:":1"|upper|default:job.employer.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1 style="font-size: 2.2rem; margin-bottom: 6px;">{{ job.title }}</h1>
+                    <div style="color: var(--accent-purple); font-weight: 600; font-size: 1.05rem; margin-bottom: 12px;">
+                        {{ job.employer.employer_profile.company_name|default:job.employer.username }}
+                    </div>
+                    <div class="job-details-row">
+                        <div class="job-details-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            {{ job.location }}
+                        </div>
+                        <div class="job-details-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            {{ job.job_type }}
+                        </div>
+                        {% if job.salary_min %}
+                            <div class="job-details-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                ${{ job.salary_min }} - ${{ job.salary_max }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions Block based on Role -->
+            <div>
+                {% if user.is_authenticated %}
+                    {% if user.is_seeker %}
+                        {% if has_applied %}
+                            <div style="text-align: right;">
+                                <span class="status-badge {{ application.status|lower }}" style="padding: 10px 20px; font-size: 0.9rem;">
+                                    Applied - {{ application.status }}
+                                </span>
+                                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 8px;">Applied on {{ application.applied_at|date:"M d, Y" }}</p>
+                            </div>
+                        {% else %}
+                            <a href="{% url 'jobs:job_apply' job.pk %}" class="btn btn-primary" style="padding: 12px 30px;">Apply to this Job</a>
+                        {% endif %}
+                    {% elif user == job.employer %}
+                        <div style="display: flex; gap: 10px;">
+                            <a href="{% url 'jobs:job_edit' job.pk %}" class="btn btn-secondary" style="padding: 12px 24px;">Edit Job</a>
+                            <a href="{% url 'jobs:job_delete' job.pk %}" class="btn btn-danger" style="padding: 12px 24px;">Delete Job</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'jobs:login' %}?next={{ request.path }}" class="btn btn-primary" style="padding: 12px 30px;">Login to Apply</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Detail Grid -->
+    <div class="detail-grid">
+        <div class="detail-main">
+            <!-- Job Description -->
+            <div class="glass-card">
+                <h3 style="font-size: 1.3rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Job Description
+                </h3>
+                <div class="rich-text">
+                    {{ job.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Qualifications -->
+            <div class="glass-card">
+                <h3 style="font-size: 1.3rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Qualifications & Requirements
+                </h3>
+                <div class="rich-text">
+                    {{ job.qualifications|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Responsibilities -->
+            <div class="glass-card">
+                <h3 style="font-size: 1.3rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Key Responsibilities
+                </h3>
+                <div class="rich-text">
+                    {{ job.responsibilities|linebreaks }}
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-sidebar">
+            <!-- Job Summary Panel -->
+            <div class="glass-card">
+                <h3 class="sidebar-heading">Job Summary</h3>
+                
+                <div class="sidebar-item">
+                    <span class="sidebar-label">Published</span>
+                    <span class="sidebar-value">{{ job.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-label">Job Location</span>
+                    <span class="sidebar-value">{{ job.location }}</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-label">Job Type</span>
+                    <span class="sidebar-value">{{ job.job_type }}</span>
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-label">Salary Range</span>
+                    <span class="sidebar-value">
+                        {% if job.salary_min %}
+                            ${{ job.salary_min }} - ${{ job.salary_max }}
+                        {% else %}
+                            Negotiable
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Company Details Panel -->
+            <div class="glass-card">
+                <h3 class="sidebar-heading">About the Company</h3>
+                <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; color: #fff;">
+                    {{ job.employer.employer_profile.company_name|default:job.employer.username }}
+                </div>
+                
+                {% if job.employer.employer_profile.company_description %}
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; margin-bottom: 16px;">
+                        {{ job.employer.employer_profile.company_description|truncatewords:40 }}
+                    </p>
+                {% endif %}
+                
+                {% if job.employer.employer_profile.company_website %}
+                    <a href="{{ job.employer.employer_profile.company_website }}" target="_blank" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem; padding: 8px;">
+                        Visit Company Website
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

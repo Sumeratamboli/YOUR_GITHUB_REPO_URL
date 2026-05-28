@@ -1,0 +1,55 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Apply for {{ job.title }} | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px;">
+    <div class="glass-card">
+        <h2 style="font-size: 1.75rem; text-align: center; margin-bottom: 6px;">Submit Application</h2>
+        <div style="text-align: center; color: var(--accent-purple); font-weight: 600; margin-bottom: 24px;">
+            {{ job.title }} at {{ job.employer.employer_profile.company_name|default:job.employer.username }}
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if profile.resume %}
+                <div style="background: rgba(13, 221, 255, 0.05); border: 1px solid rgba(13, 221, 255, 0.15); border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <div>
+                        <span style="font-weight: 600; color: #fff;">Default Resume Connected:</span>
+                        <a href="{{ profile.resume.url }}" target="_blank" style="color: var(--accent-teal); text-decoration: underline; margin-left: 4px;">{{ profile.resume.name|slice:"8:" }}</a>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Leave the resume upload blank to use this default resume.</p>
+                    </div>
+                </div>
+            {% else %}
+                <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.15); border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--status-rejected)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                    <div>
+                        <span style="font-weight: 600; color: #fff;">No Default Resume Found:</span>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Please upload a new resume below to submit your application.</p>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="form-help" style="color: var(--status-rejected);">{{ field.errors.0 }}</p>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <p class="form-help">{{ field.help_text|safe }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 12px;">Submit Application</button>
+                <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-secondary" style="flex: 1; padding: 12px; text-align: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

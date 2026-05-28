@@ -1,0 +1,131 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Search Jobs | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <!-- Filter Sidebar (Left Column) -->
+    <aside class="glass-card filter-sidebar">
+        <h3 style="font-size: 1.25rem; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filter Openings
+        </h3>
+        
+        <form method="GET" action="{% url 'jobs:job_search' %}">
+            <!-- Search Keyword -->
+            <div class="filter-group">
+                <label for="id_q">Keywords</label>
+                <input type="text" id="id_q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Title, skills, company...">
+            </div>
+            
+            <!-- Location -->
+            <div class="filter-group">
+                <label for="id_location">Location</label>
+                <input type="text" id="id_location" name="location" value="{{ request.GET.location|default:'' }}" placeholder="City, state, or remote...">
+            </div>
+            
+            <!-- Job Type -->
+            <div class="filter-group">
+                <label for="id_job_type">Job Type</label>
+                <select id="id_job_type" name="job_type">
+                    <option value="">All Job Types</option>
+                    {% for val, label in job_types %}
+                        <option value="{{ val }}" {% if request.GET.job_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Min Salary -->
+            <div class="filter-group">
+                <label for="id_min_salary">Min Salary ($)</label>
+                <input type="text" id="id_min_salary" name="min_salary" value="{{ request.GET.min_salary|default:'' }}" placeholder="e.g., 50000">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Apply Filters</button>
+            <a href="{% url 'jobs:job_search' %}" class="btn btn-secondary" style="width: 100%; margin-top: 10px; text-align: center;">Reset Filters</a>
+        </form>
+    </aside>
+
+    <!-- Job Results (Right Column) -->
+    <section>
+        <div class="section-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <h2>Job Openings Found ({{ jobs.count }})</h2>
+        </div>
+        
+        {% if jobs %}
+            <div style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px;">
+                {% for job in jobs %}
+                    <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                            <div>
+                                {% if job.employer.employer_profile.company_logo %}
+                                    <img src="{{ job.employer.employer_profile.company_logo.url }}" alt="Company logo" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);">
+                                {% else %}
+                                    <div class="company-logo-placeholder" style="width: 50px; height: 50px; border-radius: 8px; font-size: 1.25rem;">
+                                        {{ job.employer.employer_profile.company_name|slice:":1"|upper|default:job.employer.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h3 style="font-size: 1.2rem; margin-bottom: 4px;">
+                                    <a href="{% url 'jobs:job_detail' job.pk %}" style="color: #fff; hover:color: var(--accent-teal);">{{ job.title }}</a>
+                                </h3>
+                                <div style="color: var(--accent-purple); font-weight: 600; font-size: 0.85rem; margin-bottom: 8px;">
+                                    {{ job.employer.employer_profile.company_name|default:job.employer.username }}
+                                </div>
+                                <div style="display: flex; gap: 16px; color: var(--text-secondary); font-size: 0.8rem; flex-wrap: wrap;">
+                                    <span style="display: flex; align-items: center; gap: 4px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        {{ job.location }}
+                                    </span>
+                                    <span style="display: flex; align-items: center; gap: 4px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                        {{ job.job_type }}
+                                    </span>
+                                    {% if job.salary_min %}
+                                        <span style="display: flex; align-items: center; gap: 4px;">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                            ${{ job.salary_min }} - ${{ job.salary_max }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">View Details</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination Controls -->
+            {% if is_paginated %}
+                <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 50px;">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">&laquo; Prev</a>
+                    {% endif %}
+                    
+                    <span class="btn btn-secondary" style="background: transparent; border-color: transparent; cursor: default; font-size: 0.85rem;">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">Next &raquo;</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+            
+        {% else %}
+            <div class="glass-card empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <p>No job listings matched your search criteria.</p>
+                <a href="{% url 'jobs:job_search' %}" class="btn btn-primary" style="margin-top: 15px; font-size: 0.9rem;">Reset All Filters</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

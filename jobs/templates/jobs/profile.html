@@ -1,0 +1,139 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}My Profile | Amdox Job Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto;">
+    <div class="glass-card" style="padding: 40px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 20px;">
+            <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+                <!-- Avatar / Logo -->
+                <div>
+                    {% if user.is_seeker %}
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile Pic" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-teal);">
+                        {% else %}
+                            <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, rgba(var(--accent-teal-rgb), 0.15), rgba(var(--accent-purple-rgb), 0.15)); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-family: var(--font-heading); color: var(--accent-teal); font-weight: 700;">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    {% elif user.is_employer %}
+                        {% if profile.company_logo %}
+                            <img src="{{ profile.company_logo.url }}" alt="Company Logo" style="width: 100px; height: 100px; border-radius: 16px; object-fit: cover; border: 1px solid var(--border-color);">
+                        {% else %}
+                            <div style="width: 100px; height: 100px; border-radius: 16px; background: linear-gradient(135deg, rgba(var(--accent-teal-rgb), 0.15), rgba(var(--accent-purple-rgb), 0.15)); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-family: var(--font-heading); color: var(--accent-teal); font-weight: 700;">
+                                {{ profile.company_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                <!-- Account Titles -->
+                <div>
+                    <h1 style="font-size: 2.2rem; margin-bottom: 4px;">
+                        {% if user.is_seeker %}
+                            {{ user.first_name }} {{ user.last_name }}
+                        {% else %}
+                            {{ profile.company_name|default:user.username }}
+                        {% endif %}
+                    </h1>
+                    <p style="color: var(--accent-teal); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            {% if user.is_seeker %}
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            {% else %}
+                                <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                            {% endif %}
+                        </svg>
+                        {% if user.is_seeker %}Job Seeker{% else %}Employer{% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <a href="{% url 'jobs:profile_edit' %}" class="btn btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Edit Profile
+            </a>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 30px; display: flex; flex-direction: column; gap: 24px;">
+            <!-- Common Info: Email -->
+            <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                <span style="color: var(--text-secondary); font-weight: 600;">Email Address</span>
+                <span style="color: #fff;">{{ user.email }}</span>
+            </div>
+
+            {% if user.is_seeker %}
+                <!-- Phone -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Phone Number</span>
+                    <span style="color: #fff;">{{ profile.phone|default:"Not specified" }}</span>
+                </div>
+                
+                <!-- Bio -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Biography</span>
+                    <div style="color: var(--text-secondary); line-height: 1.6;">
+                        {{ profile.bio|linebreaks|default:"Write a brief bio about yourself to stand out to employers." }}
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Skills</span>
+                    <div>
+                        {% if profile.skills_list %}
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                {% for skill in profile.skills_list %}
+                                    <span class="job-badge" style="background: rgba(138, 43, 226, 0.15); color: #c084fc; border-color: rgba(138, 43, 226, 0.25);">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-style: italic;">No skills added yet.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Resume -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Resume CV</span>
+                    <div>
+                        {% if profile.resume %}
+                            <a href="{{ profile.resume.url }}" class="btn btn-secondary" target="_blank" style="padding: 6px 14px; font-size: 0.85rem;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                                Download Resume
+                            </a>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-style: italic;">No resume uploaded yet. Edit your profile to upload.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif user.is_employer %}
+                <!-- Website -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Company Website</span>
+                    <div>
+                        {% if profile.company_website %}
+                            <a href="{{ profile.company_website }}" target="_blank" style="color: var(--accent-teal); display: inline-flex; align-items: center; gap: 6px;">
+                                {{ profile.company_website }}
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                            </a>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-style: italic;">Not specified</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.95rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">About Company</span>
+                    <div style="color: var(--text-secondary); line-height: 1.6;">
+                        {{ profile.company_description|linebreaks|default:"Provide a company description to attract potential candidates." }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
