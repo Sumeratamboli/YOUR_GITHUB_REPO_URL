@@ -1,0 +1,88 @@
+{% extends 'verification/admin/base.html' %}
+
+{% block title %}Register Certificate | VeriCert{% endblock %}
+
+{% block nav_create %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div class="admin-title-desc">
+        <h2>Manual Certificate Registration</h2>
+        <p>Manually issue and register an individual student certificate into the secure system.</p>
+    </div>
+    <div>
+        <a href="{% url 'admin_list' %}" class="btn-premium btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Registry</a>
+    </div>
+</div>
+
+<section class="glass-card" style="max-width: 800px; margin: 0 auto;">
+    <form method="POST" action="{% url 'admin_create' %}">
+        {% csrf_token %}
+        
+        <div class="form-grid">
+            <!-- Certificate ID -->
+            <div class="form-group">
+                <label class="form-label" for="certificate_id"><i class="fa-solid fa-id-card" style="color: var(--accent-gold);"></i> Certificate ID (Unique)*</label>
+                <input type="text" id="certificate_id" name="certificate_id" class="form-control" placeholder="e.g. CERT-2026-0001" required value="{{ certificate_id }}" autocomplete="off">
+            </div>
+
+            <!-- Student Name -->
+            <div class="form-group">
+                <label class="form-label" for="student_name"><i class="fa-solid fa-user" style="color: var(--accent-blue);"></i> Student Full Name*</label>
+                <input type="text" id="student_name" name="student_name" class="form-control" placeholder="e.g. John Doe" required value="{{ student_name }}" autocomplete="off">
+            </div>
+            
+            <!-- Student Email -->
+            <div class="form-group">
+                <label class="form-label" for="student_email"><i class="fa-solid fa-envelope" style="color: var(--text-secondary);"></i> Student Email Address (Optional)</label>
+                <input type="email" id="student_email" name="student_email" class="form-control" placeholder="e.g. john.doe@example.com" value="{{ student_email }}" autocomplete="off">
+            </div>
+
+            <!-- Internship Domain -->
+            <div class="form-group">
+                <label class="form-label" for="internship_domain"><i class="fa-solid fa-award" style="color: var(--accent-blue);"></i> Internship Domain*</label>
+                <input type="text" id="internship_domain" name="internship_domain" class="form-control" placeholder="e.g. Software Engineering" required value="{{ internship_domain }}" autocomplete="off">
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+                <label class="form-label" for="start_date"><i class="fa-solid fa-calendar-days" style="color: var(--text-secondary);"></i> Internship Start Date*</label>
+                <input type="date" id="start_date" name="start_date" class="form-control" required value="{{ start_date }}">
+            </div>
+
+            <!-- End Date -->
+            <div class="form-group">
+                <label class="form-label" for="end_date"><i class="fa-solid fa-calendar-check" style="color: var(--text-secondary);"></i> Internship End Date*</label>
+                <input type="date" id="end_date" name="end_date" class="form-control" required value="{{ end_date }}">
+            </div>
+
+            <!-- Grade -->
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label" for="grade"><i class="fa-solid fa-medal" style="color: var(--accent-gold);"></i> Grade / Performance Level (Optional)</label>
+                <input type="text" id="grade" name="grade" class="form-control" placeholder="e.g. A+, Outstanding, Excellent" value="{{ grade }}" autocomplete="off">
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--glass-border); padding-top: 1.5rem; margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'admin_list' %}" class="btn-premium btn-outline"><i class="fa-solid fa-xmark"></i> Cancel</a>
+            <button type="submit" class="btn-premium"><i class="fa-solid fa-circle-check"></i> Register & Issue Certificate</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

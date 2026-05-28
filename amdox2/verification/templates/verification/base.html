@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official Certificate Verification Portal. Verify academic credentials, credentials authenticity, and internship records instantly.">
+    <title>{% block title %}Certificate Verification System{% endblock %}</title>
+    <!-- Fonts and Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Galaxy Moving Space Background -->
+    <div class="galaxy-bg"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <a href="{% url 'index' %}" class="nav-brand" id="nav-brand-logo">
+            <i class="fa-solid fa-award"></i>
+            <span>VeriCert</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}" id="nav-home-link"><i class="fa-solid fa-house"></i> Home</a></li>
+            {% if user.is_authenticated and user.is_staff %}
+                <li><a href="{% url 'admin_dashboard' %}" id="nav-dash-link"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+                <li><a href="{% url 'admin_logout' %}" class="btn-premium btn-outline" id="nav-logout-btn"><i class="fa-solid fa-sign-out-alt"></i> Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'admin_login' %}" class="btn-premium" id="nav-admin-btn"><i class="fa-solid fa-shield-halved"></i> Admin Portal</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">
+            {% if message.tags == 'success' %}
+                <i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}
+                <i class="fa-solid fa-circle-xmark"></i>
+            {% else %}
+                <i class="fa-solid fa-circle-info"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 <span class="footer-brand">VeriCert Systems</span>. All rights reserved.</p>
+        <p>Providing secure, cryptographic-grade, tamper-proof credential verification services worldwide.</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,195 @@
+{% extends 'verification/base.html' %}
+
+{% block title %}Verify Credentials | VeriCert Official Portal{% endblock %}
+
+{% block content %}
+<section class="search-section">
+    <h2>Secure Credential Verification</h2>
+    <p>Enter the unique Certificate ID to instantly verify the authenticity of an internship certificate, student profile, and domain details.</p>
+
+    <!-- Search Form -->
+    <div class="search-form">
+        <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="cert-search-input" class="search-field" placeholder="Enter Certificate ID (e.g. CERT-2026-0001)" autocomplete="off">
+            <button type="button" id="cert-search-btn" class="btn-search">Verify Now</button>
+        </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader-container" id="search-loader">
+        <span class="verify-loader"></span>
+    </div>
+
+    <!-- AJAX Results Card -->
+    <div class="glass-card result-panel" id="result-panel">
+        <div class="result-header">
+            <div class="result-status" id="result-status-badge">
+                <!-- Will be dynamically updated -->
+            </div>
+            <div class="result-badge-icon">
+                <i class="fa-solid fa-shield-halved" style="color: var(--accent-blue); font-size: 1.5rem;"></i>
+            </div>
+        </div>
+        
+        <div id="result-error-content" style="display: none;">
+            <h3 style="color: var(--accent-red); margin-bottom: 0.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Verification Failed</h3>
+            <p id="error-message-text" style="color: var(--text-secondary);"></p>
+        </div>
+
+        <div id="result-success-content" style="display: none;">
+            <div class="result-body">
+                <div class="info-group">
+                    <span class="info-label">Candidate Name</span>
+                    <span class="info-value" id="res-student-name"></span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Certificate ID</span>
+                    <span class="info-value" id="res-cert-id" style="color: var(--accent-gold); font-family: monospace; font-weight: bold;"></span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Internship Domain</span>
+                    <span class="info-value" id="res-domain"></span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Grade / Performance</span>
+                    <span class="info-value" id="res-grade"></span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Start Date</span>
+                    <span class="info-value" id="res-start-date"></span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">End Date</span>
+                    <span class="info-value" id="res-end-date"></span>
+                </div>
+            </div>
+            
+            <div class="cert-actions-wrapper" style="margin-top: 0; justify-content: flex-start;">
+                <a href="" id="res-view-link" class="btn-premium"><i class="fa-solid fa-file-contract"></i> View & Download Full Certificate</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('cert-search-input');
+        const searchBtn = document.getElementById('cert-search-btn');
+        const loader = document.getElementById('search-loader');
+        const resultPanel = document.getElementById('result-panel');
+        const badge = document.getElementById('result-status-badge');
+        const errorContent = document.getElementById('result-error-content');
+        const successContent = document.getElementById('result-success-content');
+        
+        // Typing placeholder animation
+        const placeholderTexts = [
+            "Enter Certificate ID...", 
+            "e.g. CERT-2026-0001...", 
+            "e.g. CERT-2026-0002..."
+        ];
+        let placeholderIndex = 0;
+        let textIndex = 0;
+        let currentText = '';
+        let isDeleting = false;
+        
+        function typePlaceholder() {
+            const fullText = placeholderTexts[placeholderIndex];
+            
+            if (isDeleting) {
+                currentText = fullText.substring(0, currentText.length - 1);
+            } else {
+                currentText = fullText.substring(0, currentText.length + 1);
+            }
+            
+            searchInput.setAttribute('placeholder', currentText);
+            
+            let typingSpeed = 100;
+            if (isDeleting) typingSpeed /= 2;
+            
+            if (!isDeleting && currentText === fullText) {
+                typingSpeed = 2000; // wait at end of word
+                isDeleting = true;
+            } else if (isDeleting && currentText === '') {
+                isDeleting = false;
+                placeholderIndex = (placeholderIndex + 1) % placeholderTexts.length;
+                typingSpeed = 500; // wait before typing next
+            }
+            
+            setTimeout(typePlaceholder, typingSpeed);
+        }
+        
+        // Start placeholder animation only if search field is empty and not focused
+        let typingTimeout = setTimeout(typePlaceholder, 1000);
+        
+        searchInput.addEventListener('focus', () => {
+            clearTimeout(typingTimeout);
+            searchInput.setAttribute('placeholder', 'Enter Certificate ID here...');
+        });
+        
+        searchInput.addEventListener('blur', () => {
+            if (searchInput.value === '') {
+                currentText = '';
+                isDeleting = false;
+                placeholderIndex = 0;
+                typingTimeout = setTimeout(typePlaceholder, 500);
+            }
+        });
+
+        // Search trigger
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            // Show loader and hide panel
+            loader.style.display = 'flex';
+            resultPanel.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/search/?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                loader.style.display = 'none';
+                resultPanel.style.display = 'block';
+
+                if (data.found) {
+                    // Success View
+                    badge.innerHTML = '<span class="status-verified"><i class="fa-solid fa-circle-check"></i> Credential Verified</span>';
+                    errorContent.style.display = 'none';
+                    successContent.style.display = 'block';
+                    
+                    document.getElementById('res-student-name').textContent = data.student_name;
+                    document.getElementById('res-cert-id').textContent = data.certificate_id;
+                    document.getElementById('res-domain').textContent = data.internship_domain;
+                    document.getElementById('res-grade').textContent = data.grade;
+                    document.getElementById('res-start-date').textContent = data.start_date;
+                    document.getElementById('res-end-date').textContent = data.end_date;
+                    document.getElementById('res-view-link').setAttribute('href', data.verification_url);
+                } else {
+                    // Error View
+                    badge.innerHTML = '<span class="status-error"><i class="fa-solid fa-circle-xmark"></i> Unverified</span>';
+                    successContent.style.display = 'none';
+                    errorContent.style.display = 'block';
+                    document.getElementById('error-message-text').textContent = data.message;
+                }
+            } catch (err) {
+                loader.style.display = 'none';
+                resultPanel.style.display = 'block';
+                badge.innerHTML = '<span class="status-error"><i class="fa-solid fa-circle-xmark"></i> System Error</span>';
+                successContent.style.display = 'none';
+                errorContent.style.display = 'block';
+                document.getElementById('error-message-text').textContent = "A communication error occurred. Please try again.";
+            }
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    });
+</script>
+{% endblock %}

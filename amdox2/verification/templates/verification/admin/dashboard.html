@@ -1,0 +1,203 @@
+{% extends 'verification/admin/base.html' %}
+
+{% block title %}Operations Dashboard | VeriCert{% endblock %}
+
+{% block nav_dashboard %}active{% endblock %}
+
+{% block admin_content %}
+<!-- Admin Header -->
+<div class="admin-header">
+    <div class="admin-title-desc">
+        <h2>Operations Dashboard</h2>
+        <p>System metrics, verification analytics, and administrative activity controls.</p>
+    </div>
+    <div>
+        <a href="{% url 'admin_upload' %}" class="btn-premium"><i class="fa-solid fa-cloud-arrow-up"></i> Bulk Upload Excel</a>
+    </div>
+</div>
+
+<!-- Metrics Cards -->
+<section class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-info">
+            <span class="metric-label">Issued Certificates</span>
+            <span class="metric-value">{{ total_certs }}</span>
+        </div>
+        <div class="metric-icon"><i class="fa-solid fa-award"></i></div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-info">
+            <span class="metric-label">Active Credentials</span>
+            <span class="metric-value">{{ active_certs }}</span>
+        </div>
+        <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-info">
+            <span class="metric-label">Verifications Logged</span>
+            <span class="metric-value">{{ total_verifications }}</span>
+        </div>
+        <div class="metric-icon"><i class="fa-solid fa-chart-line"></i></div>
+    </div>
+</section>
+
+<!-- Charts Section -->
+<section class="charts-grid">
+    <!-- Chart 1: Verification Attempts -->
+    <div class="glass-card" style="padding: 1.5rem;">
+        <h3 class="panel-title"><i class="fa-solid fa-chart-line" style="color: var(--accent-blue);"></i> Verification Trends (Last 7 Days)</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="trendsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 2: Domain Distribution -->
+    <div class="glass-card" style="padding: 1.5rem;">
+        <h3 class="panel-title"><i class="fa-solid fa-chart-pie" style="color: var(--accent-gold);"></i> Domain Distribution</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="domainChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Lists Section -->
+<div class="charts-grid">
+    <!-- Recent Logs -->
+    <div class="glass-card" style="padding: 1.5rem; overflow-x: auto;">
+        <h3 class="panel-title"><i class="fa-solid fa-list-check" style="color: var(--accent-blue);"></i> Audit Log (Recent Verifications)</h3>
+        {% if recent_verifications %}
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                    <th style="padding: 0.75rem 0.5rem; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Certificate ID</th>
+                    <th style="padding: 0.75rem 0.5rem; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Recipient</th>
+                    <th style="padding: 0.75rem 0.5rem; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Timestamp</th>
+                    <th style="padding: 0.75rem 0.5rem; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_verifications %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                    <td style="padding: 0.75rem 0.5rem;"><a href="{% url 'verify_certificate' log.certificate.certificate_id %}" target="_blank" style="font-family: monospace; font-weight: bold; color: var(--accent-gold);">{{ log.certificate.certificate_id }}</a></td>
+                    <td style="padding: 0.75rem 0.5rem; font-weight: 500;">{{ log.certificate.student_name }}</td>
+                    <td style="padding: 0.75rem 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">{{ log.verified_at|date:"M d, H:i" }}</td>
+                    <td style="padding: 0.75rem 0.5rem; font-family: monospace; font-size: 0.85rem; color: var(--accent-blue);">{{ log.ip_address|default:"127.0.0.1" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">No verifications logged yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Quick Operations Panel -->
+    <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <h3 class="panel-title"><i class="fa-solid fa-bolt" style="color: var(--accent-blue);"></i> Control Deck</h3>
+        
+        <a href="{% url 'admin_upload' %}" class="btn-premium" style="justify-content: center; gap: 0.75rem;">
+            <i class="fa-solid fa-file-excel" style="font-size: 1.2rem;"></i>
+            <span>Excel Import Center</span>
+        </a>
+        
+        <a href="{% url 'admin_list' %}" class="btn-premium btn-outline" style="justify-content: center; gap: 0.75rem;">
+            <i class="fa-solid fa-address-card" style="font-size: 1.2rem;"></i>
+            <span>Database Registry</span>
+        </a>
+
+        <a href="{% url 'admin_create' %}" class="btn-premium btn-outline" style="justify-content: center; gap: 0.75rem;">
+            <i class="fa-solid fa-circle-plus" style="font-size: 1.2rem;"></i>
+            <span>Manual Registration</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Line Chart: Trends
+        const trendCtx = document.getElementById('trendsChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: {{ day_labels|safe }},
+                datasets: [{
+                    label: 'Verifications',
+                    data: {{ verification_counts|safe }},
+                    borderColor: '#64ffda',
+                    backgroundColor: 'rgba(100, 255, 218, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#64ffda',
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#8892b0', stepSize: 1 }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#8892b0' }
+                    }
+                }
+            }
+        });
+
+        // Doughnut Chart: Domains
+        const domainCtx = document.getElementById('domainChart').getContext('2d');
+        const domainLabels = {{ domain_labels|safe }};
+        const domainCounts = {{ domain_counts|safe }};
+        
+        if (domainLabels.length === 0) {
+            // Draw dummy empty chart if no data
+            domainLabels.push('No certificates');
+            domainCounts.push(1);
+        }
+
+        new Chart(domainCtx, {
+            type: 'doughnut',
+            data: {
+                labels: domainLabels,
+                datasets: [{
+                    data: domainCounts,
+                    backgroundColor: [
+                        '#d4af37',
+                        '#64ffda',
+                        '#10b981',
+                        '#3b82f6',
+                        '#f59e0b'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#8892b0',
+                            padding: 15,
+                            font: { size: 10 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    });
+</script>
+{% endblock %}

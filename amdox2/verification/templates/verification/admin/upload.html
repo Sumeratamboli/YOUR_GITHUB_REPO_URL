@@ -1,0 +1,327 @@
+{% extends 'verification/admin/base.html' %}
+
+{% block title %}Bulk Excel Upload | VeriCert{% endblock %}
+
+{% block nav_upload %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Drag & Drop Upload Zone */
+    .upload-zone {
+        border: 2px dashed rgba(100, 255, 218, 0.3);
+        background: rgba(17, 34, 64, 0.4);
+        border-radius: 16px;
+        padding: 4rem 2rem;
+        text-align: center;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+        border-color: var(--accent-blue);
+        background: rgba(17, 34, 64, 0.6);
+        box-shadow: 0 0 25px var(--accent-blue-glow);
+    }
+
+    .upload-icon {
+        font-size: 4rem;
+        color: var(--accent-blue);
+        text-shadow: 0 0 20px var(--accent-blue-glow);
+    }
+
+    .upload-zone h3 {
+        font-size: 1.5rem;
+        color: #fff;
+    }
+
+    .upload-zone p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        max-width: 450px;
+    }
+
+    /* Template Guidance */
+    .template-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+    }
+
+    .column-tag {
+        background: rgba(212, 175, 55, 0.15);
+        color: var(--accent-gold);
+        padding: 0.25rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-family: monospace;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .progress-bar-container {
+        display: none;
+        width: 100%;
+        height: 6px;
+        background: var(--bg-tertiary);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-green) 100%);
+    }
+
+    .report-card {
+        display: none;
+        margin-top: 2rem;
+    }
+
+    .error-list {
+        list-style: none;
+        max-height: 250px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .error-item {
+        color: #fca5a5;
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .error-item i {
+        margin-top: 2px;
+        color: var(--accent-red);
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div class="admin-title-desc">
+        <h2>Bulk Import Credentials</h2>
+        <p>Upload a standard Excel spreadsheet or CSV to dynamically issue and catalog bulk student credentials.</p>
+    </div>
+    <div>
+        <a href="{% url 'admin_dashboard' %}" class="btn-premium btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Console</a>
+    </div>
+</div>
+
+<!-- Upload Template Guidance -->
+<div class="template-box">
+    <div>
+        <h4 style="color: #fff; margin-bottom: 0.5rem;"><i class="fa-solid fa-file-invoice" style="color: var(--accent-gold);"></i> Column Format Requirements</h4>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Your sheet MUST contain the following header columns:<br>
+            <span class="column-tag">Certificate ID</span>
+            <span class="column-tag">Student Name</span>
+            <span class="column-tag">Internship Domain</span>
+            <span class="column-tag">Start Date</span>
+            <span class="column-tag">End Date</span>
+            <span class="column-tag">Student Email (Optional)</span>
+            <span class="column-tag">Grade (Optional)</span>
+        </p>
+    </div>
+    <!-- Simple helper template -->
+    <a href="/sample_certificates.xlsx" download class="btn-premium btn-outline" style="border-color: var(--accent-gold); color: var(--accent-gold); box-shadow: none;">
+        <i class="fa-solid fa-file-arrow-down"></i> Download Sample Excel
+    </a>
+</div>
+
+<!-- Drag & Drop Area -->
+<section class="glass-card">
+    <div class="upload-zone" id="drop-zone">
+        <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+        <h3>Drag & Drop Spreadsheet here</h3>
+        <p>Supports Microsoft Excel (.xlsx, .xls) and standard text CSV formats up to 10MB.</p>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">or</span>
+        <button type="button" class="btn-premium" onclick="document.getElementById('file-input').click()">Browse Files</button>
+        <input type="file" id="file-input" style="display: none;" accept=".xlsx, .xls, .csv">
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container" id="progress-container">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div id="upload-status-text" style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary); display: none;">Uploading file...</div>
+</section>
+
+<!-- Report Results -->
+<section class="report-card" id="report-card">
+    <div class="glass-card" id="report-glass-panel">
+        <!-- Results dynamically inserted -->
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const progressContainer = document.getElementById('progress-container');
+        const progressFill = document.getElementById('progress-fill');
+        const statusText = document.getElementById('upload-status-text');
+        const reportCard = document.getElementById('report-card');
+        const reportPanel = document.getElementById('report-glass-panel');
+
+        // Drag and Drop Event Listeners
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                handleFileUpload(fileInput.files[0]);
+            }
+        });
+
+        // AJAX File Upload Handler
+        function handleFileUpload(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            // Reset dashboard elements
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            statusText.style.display = 'block';
+            statusText.textContent = `Uploading and parsing "${file.name}"...`;
+            reportCard.style.display = 'none';
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', "{% url 'admin_upload' %}", true);
+
+            // Track upload progress
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percentage = Math.round((e.loaded * 100) / e.total);
+                    progressFill.style.width = `${percentage * 0.5}%`; // limit to 50% for uploading, rest is parsing
+                }
+            });
+
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    progressFill.style.width = '100%';
+                    statusText.textContent = "Data processing complete.";
+                    
+                    setTimeout(() => {
+                        progressContainer.style.display = 'none';
+                        statusText.style.display = 'none';
+                    }, 1000);
+
+                    if (xhr.status === 200) {
+                        const result = JSON.parse(xhr.responseText);
+                        displayReport(result);
+                    } else {
+                        displayReport({
+                            success: false,
+                            created_count: 0,
+                            errors: ["A server error occurred during upload. Please ensure your Excel file format is valid."]
+                        });
+                    }
+                }
+            };
+
+            // Fake progress animation for python parsing step (50% to 90%)
+            let parseProgress = 50;
+            const interval = setInterval(() => {
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    clearInterval(interval);
+                } else if (parseProgress < 90) {
+                    parseProgress += 5;
+                    progressFill.style.width = `${parseProgress}%`;
+                }
+            }, 300);
+
+            xhr.send(formData);
+        }
+
+        // Render Results Log
+        function displayReport(result) {
+            reportCard.style.display = 'block';
+            
+            if (result.success) {
+                reportPanel.innerHTML = `
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <i class="fa-solid fa-circle-check" style="color: var(--accent-green); font-size: 5rem; text-shadow: 0 0 30px rgba(16, 185, 129, 0.4); margin-bottom: 1.5rem;"></i>
+                        <h2 style="color: #fff; font-size: 2rem; margin-bottom: 0.5rem;">Import Successful!</h2>
+                        <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">
+                            Successfully registered <strong style="color: var(--accent-blue); font-size: 1.3rem;">${result.created_count}</strong> new student credentials in the system database.
+                        </p>
+                        <a href="{% url 'admin_list' %}" class="btn-premium"><i class="fa-solid fa-address-card"></i> View Certificates Registry</a>
+                    </div>
+                `;
+            } else {
+                let errorsHTML = '';
+                result.errors.forEach(err => {
+                    errorsHTML += `
+                        <li class="error-item">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>${err}</span>
+                        </li>
+                    `;
+                });
+
+                reportPanel.innerHTML = `
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                            <i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-red); font-size: 2.2rem;"></i>
+                            <div>
+                                <h3 style="color: #fff; font-size: 1.3rem;">Import Blocked (Validation Failed)</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.85rem;">No certificates were inserted to guarantee 100% database integrity. Please resolve these errors and re-upload.</p>
+                            </div>
+                        </div>
+                        
+                        <div style="font-weight: 700; color: #fca5a5; font-size: 0.95rem;">Detected Issues (${result.errors.length}):</div>
+                        <ul class="error-list">
+                            ${errorsHTML}
+                        </ul>
+                        
+                        <div style="margin-top: 1.5rem; text-align: right;">
+                            <button class="btn-premium btn-outline" onclick="document.getElementById('report-card').style.display='none'"><i class="fa-solid fa-rotate-left"></i> Dismiss and Retry</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    });
+</script>
+{% endblock %}

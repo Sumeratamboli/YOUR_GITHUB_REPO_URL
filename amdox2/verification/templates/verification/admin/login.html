@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Authentication | VeriCert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        body {
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at center, #0d1e3d 0%, #020c1b 100%);
+            padding: 1.5rem;
+        }
+
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo {
+            font-size: 3rem;
+            color: var(--accent-blue);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px var(--accent-blue-glow);
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Galaxy Static Space Background -->
+    <div class="galaxy-bg"></div>
+
+    <div class="login-container">
+        <!-- Message Alerts -->
+        {% if messages %}
+        <div style="margin-bottom: 1rem;">
+            {% for message in messages %}
+            <div class="alert alert-error" style="padding: 0.75rem 1rem; font-size: 0.9rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="glass-card">
+            <div class="login-header">
+                <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+                <h2>Staff Portal</h2>
+                <p>Please authenticate using administrative credentials to access the console</p>
+            </div>
+
+            <form method="POST" action="{% url 'admin_login' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="username"><i class="fa-solid fa-user" style="color: var(--text-secondary);"></i> Username</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="e.g. admin" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password"><i class="fa-solid fa-lock" style="color: var(--text-secondary);"></i> Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-premium btn-submit">
+                    <i class="fa-solid fa-key"></i> Authenticate & Enter
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="{% url 'index' %}" style="font-size: 0.85rem; color: var(--text-secondary);"><i class="fa-solid fa-arrow-left"></i> Back to Public Search</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+{% extends 'verification/admin/base.html' %}
+
+{% block title %}Registry Catalog | VeriCert{% endblock %}
+
+{% block nav_list %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Styling for Search & Filter Controls */
+    .controls-panel {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .search-filter-form {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-grow: 1;
+        max-width: 750px;
+    }
+
+    .form-group-row {
+        position: relative;
+        flex-grow: 1;
+    }
+
+    .table-card {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    .registry-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .registry-table th {
+        padding: 1.25rem 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        border-bottom: 2px solid var(--glass-border);
+    }
+
+    .registry-table td {
+        padding: 1.15rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        font-size: 0.95rem;
+    }
+
+    .registry-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .btn-view {
+        background: rgba(100, 255, 218, 0.1);
+        color: var(--accent-blue);
+    }
+
+    .btn-view:hover {
+        background: var(--accent-blue);
+        color: #020c1b;
+        box-shadow: 0 0 10px var(--accent-blue-glow);
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--accent-red);
+    }
+
+    .btn-delete:hover {
+        background: var(--accent-red);
+        color: #fff;
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div class="admin-title-desc">
+        <h2>Credentials Registry</h2>
+        <p>Browse, search, verify, and manage all issued student certificates inside the central database.</p>
+    </div>
+    <div>
+        <a href="{% url 'admin_create' %}" class="btn-premium"><i class="fa-solid fa-circle-plus"></i> Register Single Certificate</a>
+    </div>
+</div>
+
+<!-- Controls Panel -->
+<section class="glass-card" style="padding: 1.5rem;">
+    <form method="GET" action="{% url 'admin_list' %}" class="controls-panel">
+        <div class="search-filter-form">
+            <!-- Search bar -->
+            <div class="form-group-row" style="flex-grow: 2;">
+                <div class="search-input-wrapper" style="padding: 0.3rem 0.3rem 0.3rem 1.5rem;">
+                    <i class="fa-solid fa-magnifying-glass search-icon" style="font-size: 1rem;"></i>
+                    <input type="text" name="q" class="search-field" style="font-size: 1rem;" placeholder="Search Name, ID, or Email..." value="{{ search_query }}">
+                </div>
+            </div>
+
+            <!-- Domain filter -->
+            <div class="form-group-row">
+                <select name="domain" class="form-control" style="padding: 0.6rem 2.5rem 0.6rem 1rem; cursor: pointer;">
+                    <option value="">All Domains</option>
+                    {% for dom in domains %}
+                    <option value="{{ dom }}" {% if dom == selected_domain %}selected{% endif %}>{{ dom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-premium"><i class="fa-solid fa-filter"></i> Apply</button>
+            {% if search_query or selected_domain %}
+            <a href="{% url 'admin_list' %}" class="btn-premium btn-outline" style="padding: 0.65rem 1.25rem;"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<!-- Registry Data Table -->
+<section class="glass-card table-card">
+    {% if certificates %}
+    <table class="registry-table">
+        <thead>
+            <tr>
+                <th>Certificate ID</th>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Internship Domain</th>
+                <th>Period</th>
+                <th>Grade</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cert in certificates %}
+            <tr>
+                <td>
+                    <a href="{% url 'verify_certificate' cert.certificate_id %}" target="_blank" style="font-family: monospace; font-weight: 700; color: var(--accent-gold);">
+                        {{ cert.certificate_id }}
+                    </a>
+                </td>
+                <td style="font-weight: 600; color: #fff;">{{ cert.student_name }}</td>
+                <td style="color: var(--text-secondary); font-size: 0.9rem;">{{ cert.student_email|default:"N/A" }}</td>
+                <td><span style="background: rgba(100, 255, 218, 0.05); color: var(--accent-blue); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem; border: 1px solid rgba(100, 255, 218, 0.1);">{{ cert.internship_domain }}</span></td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                    {{ cert.start_date|date:"M d, Y" }} – {{ cert.end_date|date:"M d, Y" }}
+                </td>
+                <td style="font-weight: 700; color: var(--accent-gold);">{{ cert.grade|default:"—" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem; border-bottom: none;">
+                    <a href="{% url 'verify_certificate' cert.certificate_id %}" target="_blank" class="action-btn btn-view" title="Verify Online">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                    </a>
+                    <button type="button" class="action-btn btn-delete" title="Delete Credential" onclick="confirmDelete('{{ cert.certificate_id }}', '{{ cert.student_name }}')">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <i class="fa-solid fa-address-card" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+        <h3 style="color: #fff; font-size: 1.5rem; margin-bottom: 0.5rem;">No Credentials Found</h3>
+        <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto 1.5rem auto;">We couldn't find any certificates matching your query. Register one manually or upload an Excel sheet.</p>
+        <a href="{% url 'admin_create' %}" class="btn-premium"><i class="fa-solid fa-circle-plus"></i> Register Single Certificate</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmDelete(certId, studentName) {
+        const text = `WARNING: Are you absolutely sure you want to delete the certificate for ${studentName} (${certId})?\nThis action is permanent and cannot be undone.`;
+        if (confirm(text)) {
+            window.location.href = `/dashboard/certificates/${certId}/delete/`;
+        }
+    }
+</script>
+{% endblock %}

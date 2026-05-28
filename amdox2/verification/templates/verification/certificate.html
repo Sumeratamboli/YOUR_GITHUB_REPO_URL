@@ -1,0 +1,209 @@
+{% extends 'verification/base.html' %}
+{% load static %}
+
+{% block title %}Verify Certificate - {{ certificate.certificate_id }} | VeriCert{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Certificate custom additions */
+    .certificate-canvas {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        font-family: var(--font-sans);
+    }
+    
+    .gold-seal-wrapper {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .gold-seal {
+        width: 110px;
+        height: 110px;
+        background: radial-gradient(circle, #fcd34d 0%, #d4af37 60%, #b45309 100%);
+        border: 4px dashed #78350f;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        position: relative;
+    }
+
+    .gold-seal::before {
+        content: '';
+        position: absolute;
+        width: 86px;
+        height: 86px;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+    }
+
+    .seal-text {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 0.65rem;
+        color: #78350f;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .seal-ribbon-left, .seal-ribbon-right {
+        position: absolute;
+        bottom: -25px;
+        width: 35px;
+        height: 80px;
+        background: #991b1b;
+        z-index: -1;
+    }
+
+    .seal-ribbon-left {
+        transform: rotate(25deg);
+        left: 20px;
+        clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 85%, 0% 100%);
+    }
+
+    .seal-ribbon-right {
+        transform: rotate(-25deg);
+        right: 20px;
+        clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 85%, 0% 100%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="certificate-canvas">
+    <!-- Certificate Card with full premium styles -->
+    <div class="cert-outer-border" id="printable-certificate-area">
+        <!-- Floating Stamp on Web View -->
+        <div class="verification-badge-floating">
+            <i class="fa-solid fa-circle-check"></i> 100% Verified
+        </div>
+
+        <div class="cert-inner-border">
+            <!-- Ornate Corner Decorations -->
+            <div style="position: absolute; top: 15px; left: 15px; border-top: 3px solid #d4af37; border-left: 3px solid #d4af37; width: 30px; height: 30px;"></div>
+            <div style="position: absolute; top: 15px; right: 15px; border-top: 3px solid #d4af37; border-right: 3px solid #d4af37; width: 30px; height: 30px;"></div>
+            <div style="position: absolute; bottom: 15px; left: 15px; border-bottom: 3px solid #d4af37; border-left: 3px solid #d4af37; width: 30px; height: 30px;"></div>
+            <div style="position: absolute; bottom: 15px; right: 15px; border-bottom: 3px solid #d4af37; border-right: 3px solid #d4af37; width: 30px; height: 30px;"></div>
+
+            <div class="cert-header">
+                <div class="cert-title">Certificate of Completion</div>
+                <div class="cert-subtitle">This Credential Hereby Certifies and Recognizes</div>
+            </div>
+
+            <div class="cert-recipient-intro">the outstanding achievements and dedication of</div>
+            
+            <div class="cert-name">{{ certificate.student_name }}</div>
+
+            <div class="cert-text">
+                who has successfully completed an intensive internship program specializing in 
+                <strong>{{ certificate.internship_domain }}</strong>. 
+                Throughout the duration of this program, which ran from 
+                <strong>{{ certificate.start_date|date:"F d, Y" }}</strong> to 
+                <strong>{{ certificate.end_date|date:"F d, Y" }}</strong>, 
+                the candidate demonstrated excellence in performance, securing a final evaluation grade of 
+                <strong>{{ certificate.grade|default:"Outstanding" }}</strong>.
+            </div>
+
+            <!-- Stamped circular gold seal in the center bottom -->
+            <div class="gold-seal-wrapper">
+                <div class="seal-ribbon-left"></div>
+                <div class="seal-ribbon-right"></div>
+                <div class="gold-seal">
+                    <div class="seal-text">
+                        VERIFIED<br>
+                        SECURE<br>
+                        CREDENTIAL
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Details containing signatures and QR verification -->
+            <div class="cert-footer">
+                <div class="cert-signature-block">
+                    <div class="cert-signature-img">Antigravity AI</div>
+                    <div class="cert-signature-line">Program Director</div>
+                </div>
+
+                <div class="cert-qr-block">
+                    <!-- Dynamic client side QR code pointing to verification link -->
+                    <img class="cert-qr-code" 
+                         src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ verification_url|urlencode }}" 
+                         alt="Verification QR Code">
+                    <span class="cert-qr-id">ID: {{ certificate.certificate_id }}</span>
+                </div>
+
+                <div class="cert-signature-block">
+                    <div class="cert-signature-img">VeriCert Team</div>
+                    <div class="cert-signature-line">Lead Coordinator</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Bar (Web only) -->
+    <div class="cert-actions-wrapper">
+        <a href="{% url 'index' %}" class="btn-premium btn-outline" id="btn-back-home">
+            <i class="fa-solid fa-arrow-left"></i> Back to Portal
+        </a>
+        <button id="btn-download-pdf" class="btn-premium">
+            <i class="fa-solid fa-file-pdf"></i> Download Official PDF
+        </button>
+        <button id="btn-share-linkedin" class="btn-premium btn-outline" style="border-color: #0077b5; color: #0077b5;">
+            <i class="fa-brands fa-linkedin"></i> Share on LinkedIn
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- HTML2PDF CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const downloadBtn = document.getElementById('btn-download-pdf');
+        const shareLinkedinBtn = document.getElementById('btn-share-linkedin');
+
+        // High Quality PDF Export
+        downloadBtn.addEventListener('click', () => {
+            const element = document.getElementById('printable-certificate-area');
+            
+            // Temporary hide floating verification badge for cleaner print
+            const badge = document.querySelector('.verification-badge-floating');
+            if (badge) badge.style.display = 'none';
+
+            // Options for pdf generation
+            const opt = {
+                margin:       8,
+                filename:     'Certificate_{{ certificate.student_name|cut:" " }}_{{ certificate.certificate_id }}.pdf',
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            // Generate
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore badge
+                if (badge) badge.style.display = 'block';
+            });
+        });
+
+        // Share on LinkedIn helper
+        shareLinkedinBtn.addEventListener('click', () => {
+            const url = encodeURIComponent(window.location.href);
+            const title = encodeURIComponent("I am proud to share my verified internship certificate from VeriCert!");
+            const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+            window.open(shareUrl, '_blank', 'width=600,height=500');
+        });
+    });
+</script>
+{% endblock %}
